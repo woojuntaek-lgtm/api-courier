@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151a22">
+<title>API 배달부</title>
+<meta name="description" content="같은 인증키인데 파이썬만 거절? — requests와 JSON: params와 퍼센트 인코딩, 인코딩 키 이중 변환, 상태 코드와 Content-Type 확인, json.dumps·loads와 키 자료형 함정, ensure_ascii, timeout, 지수 백오프 재시도, 페이지 올림 계산, BeautifulSoup과 None, 크롤링과 API, 호출 한도에 맞춘 모니터링 간격을 손으로 체험하는 앱">
+<style>
+:root{--bg:#151a22;--card:#1c232e;--card2:#25303d;--fg:#eff3f8;--mut:#a3b0c2;--line:#33425a;
+--a:#7cc4ff;--b:#ff9b5c;--ok:#6fdc9a;--bad:#ff7d7d;--gold:#ffd166;--pur:#b79cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.82rem;font-weight:600}
+.tabs button.on{background:#24406e;color:#fff;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:11px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2f6fd0,#7cc4ff);color:#fff;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.btn.sm{flex:none;padding:7px 11px;font-size:.82rem}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--gold);background:#4a3e1a;color:#fff}
+.lbl{font-size:.8rem;color:var(--mut)}
+canvas{display:block;width:100%;border-radius:12px;background:#10141b;margin-top:8px;touch-action:none}
+.say{background:#16304c;border-left:3px solid var(--a);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#fff}
+.say.q{border-left-color:var(--b);background:#2e2118}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#16352a;border:1px solid #2f7a52}
+.res.r{background:#3a1d1d;border:1px solid #8a3a3a}
+.res.y{background:#3a3218;border:1px solid #8a7a3a}
+.code{background:#0f131a;border:1px solid #26324a;border-radius:10px;padding:9px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.65;white-space:pre;overflow-x:auto;margin-top:8px}
+.code .k{color:#ff9bd2}.code .s{color:#a5e38a}.code .c{color:#6b7a90}.code .n{color:#ffd166}.code .f{color:#7cc4ff}
+.out{background:#0b0e13;border-radius:10px;padding:8px 11px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-all}
+.out .p{color:#6b7a90}.out .o{color:#6fdc9a}.out .w{color:#ffd166}.out .e{color:#ff7d7d}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.92rem}
+.opts button.right{border-color:#6fdc9a;background:#16352a}
+.opts button.wrong{border-color:#ff7d7d;background:#3a1d1d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--card2);border-radius:10px;padding:7px 6px;text-align:center;font-size:.74rem;color:var(--mut)}
+.stats div b{display:block;font-size:1.02rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.sl{display:grid;grid-template-columns:84px 1fr 54px;gap:8px;align-items:center;font-size:.84rem;margin-top:6px}
+.sl b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#10141b;color:var(--fg);font-size:.92rem}
+.sum3{margin-top:12px;background:linear-gradient(135deg,#1d3358,#3a2a5a);border-radius:14px;padding:12px 14px}
+.sum3 ol{margin:4px 0;padding-left:20px;font-size:.92rem}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mine div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.mine button{border:0;background:none;color:var(--mut);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+.tw{overflow-x:auto;margin-top:8px;border-radius:10px;border:1px solid #26324a}
+table.df{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums;background:#0f131a}
+table.df th,table.df td{padding:6px 8px;text-align:center;border-bottom:1px solid #222b38}
+table.df thead th{background:#1a2230;color:#a3b0c2}
+.ax{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.ax button{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.8rem}
+.mat{display:inline-grid;gap:2px 10px;padding:4px 8px;border-left:2px solid #6b7a90;border-right:2px solid #6b7a90;border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;text-align:right;vertical-align:middle}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔑 API 배달부<small>같은 인증키인데 파이썬만 거절? — requests와 JSON</small></h1>
+<div class="tabs">
+  <button class="on" data-tab="t1">① 요청·응답</button>
+  <button data-tab="t2">② JSON</button>
+  <button data-tab="t3">③ 끊기지 않게</button>
+  <button data-tab="t4">④ 수프·감시</button>
+</div>
+
+<!-- ① -->
+<section id="tab-t1">
+  <div class="card">
+    <h2>🚫 첫 장면: 등록되지 않은 인증키?</h2>
+    <p class="note" style="margin-top:0">포털은 기호(+, /, =)가 든 인증키를 <b>두 가지 모양</b>으로 줍니다(예시 키 — 실제 키는 화면에 쓰지 마세요).</p>
+    <div class="out">디코딩 키: abc+def/12==
+인코딩 키: abc%2Bdef%2F12%3D%3D</div>
+    <div class="row" style="margin-top:8px"><span class="lbl">넣는 곳</span><button class="pill on" data-hw="br">브라우저 주소창</button><button class="pill" data-hw="pe">params에 인코딩 키</button><button class="pill" data-hw="pd">params에 디코딩 키</button></div>
+    <div class="code" id="hkCode"></div>
+    <div class="out" id="hkUrl"></div>
+    <div id="hkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔤 퍼센트 인코딩: 주소에 실을 수 있는 글자</h2>
+    <p class="note" style="margin-top:0">주소에는 영문·숫자와 몇몇 기호만 쓸 수 있습니다. requests가 params를 어떻게 바꾸는지 직접 입력해 보세요.</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="peIn" maxlength="40" value="서울 미세먼지"></div>
+    <div class="row" style="margin-top:6px"><button class="btn sec sm" data-pe="서울 미세먼지">서울 미세먼지</button><button class="btn sec sm" data-pe="a+b=c">a+b=c</button><button class="btn sec sm" data-pe="100%">100%</button><button class="btn sec sm" data-pe="abc%2Bdef">abc%2Bdef</button></div>
+    <div class="out" id="peOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>🩺 응답부터 확인하기</h2>
+    <p class="note" style="margin-top:0">서버가 무엇을 돌려줬는지에 따라 같은 코드가 다르게 끝납니다(가상 응답).</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-rs="ok">200 · JSON</button><button class="pill" data-rs="html">500 · HTML 오류 페이지</button><button class="pill" data-rs="xml">200 · XML 오류 메시지</button><button class="pill" data-rs="429">429 · 너무 많은 요청</button></div>
+    <div class="code" id="rsCode"></div>
+    <div class="out" id="rsOut"></div>
+    <div id="rsMsg"></div>
+  </div>
+</section>
+
+<!-- ② -->
+<section id="tab-t2" hidden>
+  <div class="card">
+    <h2>🔁 JSON과 파이썬 사이</h2>
+    <p class="note" style="margin-top:0"><b>json.dumps</b>: 파이썬 객체 → 글자, <b>json.loads</b>: 글자 → 객체. 줄을 눌러 바뀌는 곳을 보세요.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" id="jaOn">ensure_ascii=True (기본)</button></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:4px">
+      <div><div class="cap">파이썬 dict</div><div class="code" id="jpy"></div></div>
+      <div><div class="cap" id="jjCap">json.dumps(d, indent=2)</div><div class="code" id="jjs"></div></div>
+    </div>
+    <div class="out" id="jOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 퀴즈 ① d2 = json.loads(json.dumps({1: 'a'})) 다음 d2[1]은?</h2>
+    <div class="opts" id="q1">
+      <button data-a="a">'a'</button>
+      <button data-a="b">KeyError</button>
+      <button data-a="c">1</button>
+    </div>
+    <div id="q1Msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔧 키 자료형 되돌리기</h2>
+    <div class="code"><span class="c"># 숫자 키를 쓰는 데이터는 읽은 뒤 자료형을 다시 맞춘다</span>
+d2 = json.<span class="f">loads</span>(text)                  <span class="c"># {'1': 'a', '2': 'b'}</span>
+d3 = {<span class="f">int</span>(k): v <span class="k">for</span> k, v <span class="k">in</span> d2.<span class="f">items</span>()}   <span class="c"># {1: 'a', 2: 'b'}</span>
+<span class="k">with</span> <span class="f">open</span>(<span class="s">'out.json'</span>, <span class="s">'w'</span>, encoding=<span class="s">'utf-8'</span>) <span class="k">as</span> f:
+    json.<span class="f">dump</span>(data, f, ensure_ascii=<span class="k">False</span>, indent=<span class="n">2</span>)   <span class="c"># 한글 그대로</span></div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section id="tab-t3" hidden>
+  <div class="card">
+    <h2>⏰ 기다림에도 끝이 있어야: timeout</h2>
+    <p class="note" style="margin-top:0">밤새 도는 수집 프로그램. 3번째 서버가 <b>대답하지 않습니다</b>(가상).</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-to="none">timeout 없음 (기본)</button><button class="pill" data-to="5">timeout=5 + try/except</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="toGo">▶ 수집 시작</button></div>
+    <div class="out" id="toOut"></div>
+    <div id="toMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔁 다시 시도하는 요령: 지수 백오프</h2>
+    <div class="row"><span class="lbl">받은 상태 코드</span><button class="pill on" data-bo="503">503 서버 바쁨</button><button class="pill" data-bo="429">429 너무 많음</button><button class="pill" data-bo="400">400 잘못된 요청</button><button class="pill" data-bo="404">404 없음</button></div>
+    <div class="sl"><span>재시도 횟수</span><input type="range" id="boN" min="1" max="7" value="4"><b id="boNv">4</b></div>
+    <canvas id="boCv"></canvas>
+    <div class="out" id="boOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>📄 나눠서 주는 데이터, 페이지</h2>
+    <div class="sl"><span>전체 건수</span><input type="range" id="pgT" min="1" max="3000" value="1234"><b id="pgTv">1234</b></div>
+    <div class="sl"><span>한 쪽 건수</span><input type="range" id="pgS" min="10" max="500" step="10" value="100"><b id="pgSv">100</b></div>
+    <canvas id="pgCv"></canvas>
+    <div class="out" id="pgOut"></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 퀴즈 ② 전체 1,234건, 한 쪽 100건 — 몇 쪽까지 불러야 할까?</h2>
+    <div class="opts" id="q2">
+      <button data-a="a">12쪽</button>
+      <button data-a="b">13쪽</button>
+      <button data-a="c">1,234쪽</button>
+    </div>
+    <div id="q2Msg"></div>
+  </div>
+</section>
+
+<!-- ④ -->
+<section id="tab-t4" hidden>
+  <div class="card">
+    <h2>🍲 뷰티풀수프로 꺼내기</h2>
+    <div class="row"><button class="pill on" data-sp="v1">어제의 사이트</button><button class="pill" data-sp="v2">오늘 (디자인 변경)</button></div>
+    <div class="code" id="spHtml"></div>
+    <div class="row" style="margin-top:6px"><span class="lbl">코드</span><button class="pill on" data-sq="find">find('li').text</button><button class="pill" data-sq="strip">get_text(strip=True)</button><button class="pill" data-sq="all">find_all('li')</button><button class="pill" data-sq="sel">select_one('li.headline').text</button><button class="pill" data-sq="safe">None 먼저 확인</button></div>
+    <div class="out" id="spOut"></div>
+    <div id="spMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🤝 크롤링과 API, 무엇이 다른가</h2>
+    <div class="tw"><table class="df"><thead><tr><th></th><th>크롤링</th><th>API</th></tr></thead><tbody>
+      <tr><th>기대는 것</th><td>웹 페이지의 생김새</td><td>이름·형식에 대한 약속</td></tr>
+      <tr><th>디자인이 바뀌면</th><td>클래스 하나에도 깨짐 (None)</td><td>그대로, 바꿀 때는 버전을 올려 예고</td></tr>
+      <tr><th>관리</th><td>이용 약관·robots.txt 준수</td><td>인증키로 누가 얼마나 부르는지 관리</td></tr>
+      <tr><th>위치</th><td>API가 없을 때의 보조 수단</td><td>먼저 찾아볼 길</td></tr></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>📡 실시간 모니터링: 호출 한도에 맞춘 간격</h2>
+    <div class="sl"><span>하루 한도</span><input type="range" id="mnL" min="100" max="10000" step="100" value="1000"><b id="mnLv">1000</b></div>
+    <div class="sl"><span>호출 간격(초)</span><input type="range" id="mnI" min="10" max="600" step="1" value="60"><b id="mnIv">60</b></div>
+    <canvas id="mnCv"></canvas>
+    <div class="out" id="mnOut"></div>
+    <div class="row" style="margin-top:6px"><button class="btn sec sm" id="mnEx">원고 예 (한도 1,000, 1분 간격)</button><button class="btn sec sm" id="mnFix">안전한 간격으로</button></div>
+  </div>
+
+  <div class="card">
+    <h2>🔔 달라졌을 때만 알리기</h2>
+    <p class="note" style="margin-top:0">가상의 미세먼지(PM10) 값을 90초마다 받는다고 할 때, 알림 규칙에 따라 몇 번 울릴까요?</p>
+    <div class="row"><button class="pill" data-al="every">매번 알림</button><button class="pill" data-al="change">값이 달라질 때만</button><button class="pill on" data-al="th">기준(80)을 넘어설 때만</button></div>
+    <canvas id="alCv"></canvas>
+    <div id="alMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🐍 끊기지 않는 수집 코드</h2>
+    <div class="code"><span class="k">import</span> os, math, time, requests
+KEY = os.environ[<span class="s">'DATA_GO_KR_KEY'</span>]          <span class="c"># 디코딩 키, 코드에 적지 않기</span>
+URL = <span class="s">'https://apis.data.go.kr/…/getList'</span>
+
+<span class="k">def</span> <span class="f">get_page</span>(page, size=<span class="n">100</span>, retries=<span class="n">4</span>):
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(retries + <span class="n">1</span>):
+        <span class="k">try</span>:
+            r = requests.<span class="f">get</span>(URL, timeout=<span class="n">5</span>, params={<span class="s">'serviceKey'</span>: KEY,
+                             <span class="s">'pageNo'</span>: page, <span class="s">'numOfRows'</span>: size, <span class="s">'returnType'</span>: <span class="s">'json'</span>})
+            <span class="k">if</span> r.status_code <span class="k">in</span> (<span class="n">429</span>, <span class="n">503</span>) <span class="k">and</span> i &lt; retries:
+                time.<span class="f">sleep</span>(<span class="n">2</span> ** i); <span class="k">continue</span>        <span class="c"># 1, 2, 4, 8초</span>
+            r.<span class="f">raise_for_status</span>()                   <span class="c"># 400·404는 재시도하지 않음</span>
+            <span class="k">if</span> <span class="s">'json'</span> <span class="k">not in</span> r.headers.<span class="f">get</span>(<span class="s">'Content-Type'</span>, <span class="s">''</span>):
+                <span class="k">raise</span> <span class="f">ValueError</span>(r.text[:<span class="n">200</span>])
+            <span class="k">return</span> r.<span class="f">json</span>()
+        <span class="k">except</span> requests.exceptions.Timeout:
+            <span class="f">print</span>(<span class="s">'시간 초과'</span>, page)
+    <span class="k">return None</span>
+
+first = <span class="f">get_page</span>(<span class="n">1</span>); total = first[<span class="s">'totalCount'</span>]
+pages = math.<span class="f">ceil</span>(total / <span class="n">100</span>)                 <span class="c"># 1234 → 13</span></div>
+  </div>
+
+  <div class="card">
+    <h2>📌 세 줄 정리</h2>
+    <div class="sum3"><ol>
+      <li>requests는 params를 <b>퍼센트 인코딩</b>하니, 인증키는 <b>디코딩 키</b>로 넣고 상태 코드와 형식부터 확인한다.</li>
+      <li>JSON의 키는 <b>언제나 문자열</b>이고, 참 거짓과 널, 튜플은 이름이나 모양이 바뀐다.</li>
+      <li><b>타임아웃, 재시도, 올림으로 세는 페이지</b>, 호출 한도에 맞춘 간격이 끊기지 않는 수집을 만든다.</li>
+    </ol></div>
+  </div>
+
+  <div class="card">
+    <h2>🤔 생각해 볼 질문</h2>
+    <p class="note" style="margin-top:0">매일 <b>손으로 확인</b>하는 숫자 가운데 API로 자동으로 모을 수 있는 것은? 얼마나 자주 확인해야 충분할까요? (이 기기에만 저장)</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="myIn" maxlength="60" placeholder="예: 아침 미세먼지 — 1시간 간격이면 충분"><button class="btn sm" id="myAdd">추가</button></div>
+    <div class="mine" id="mine"></div>
+  </div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>파이썬 12 부록 · 인터넷 없이 동작</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+let touched=false;document.addEventListener('pointerdown',()=>{touched=true;},{once:true,capture:true});
+const vib=n=>{if(!touched)return;try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function prep(cv,ratio){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||320,h=Math.round(w*ratio);
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
+function T(c,s,x,y,col,size,al,bl,wt){c.fillStyle=col;c.font=`${wt||''} ${size||12}px -apple-system,"Malgun Gothic",sans-serif`;c.textAlign=al||'center';c.textBaseline=bl||'middle';c.fillText(s,x,y);}
+function single(sel,attr,fn){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>x.classList.toggle('on',x===b));vib(8);fn(b.dataset[attr]);});}
+function quiz(id,ans,fn){$$(`#${id} button`).forEach(b=>b.onclick=()=>{const ok=b.dataset.a===ans;$$(`#${id} button`).forEach(x=>x.className=x.dataset.a===ans?'right':x===b?'wrong':'');vib(ok?[30,40,60]:80);$(`#${id}Msg`).innerHTML=fn(ok);});}
+function rr(c,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const CA='#7cc4ff',CB='#ff9b5c',GO='#ffd166',OK='#6fdc9a',BAD='#ff7d7d',PU='#b79cff',MU='#a3b0c2';
+/* Python urllib.parse.quote_plus (requests params 기본) */
+function qp(s){const b=new TextEncoder().encode(s);let o='';for(const x of b){const ch=String.fromCharCode(x);if(/[A-Za-z0-9_.\-~]/.test(ch))o+=ch;else if(x===32)o+='+';else o+='%'+x.toString(16).toUpperCase().padStart(2,'0');}return o;}
+const hl=(s,col)=>s.replace(/%25/g,`<span class="e">%25</span>`);
+
+/* ===== ① 첫 장면 ===== */
+const DEC='abc+def/12==',ENC='abc%2Bdef%2F12%3D%3D',BASE='https://apis.data.go.kr/…/getList';let hwM='br';
+function hkDraw(){let code,url,ok;
+  if(hwM==='br'){code=`<span class="c"># 브라우저 주소창에 직접 입력 (인코딩 키를 문자열에 붙임)</span>\n${BASE}?serviceKey=${ENC}`;url=`${BASE}?serviceKey=${ENC}`;ok=true;}
+  else{const k=hwM==='pe'?ENC:DEC;code=`<span class="c"># ${hwM==='pe'?'인코딩 키':'디코딩 키'}를 params에</span>\nrequests.<span class="f">get</span>(URL, params={\n    <span class="s">'serviceKey'</span>: <span class="s">'${k}'</span>})`;url=`${BASE}?serviceKey=${qp(k)}`;ok=hwM==='pd';}
+  $('#hkCode').innerHTML=code;
+  $('#hkUrl').innerHTML=`<span class="p">실제로 서버에 가는 주소 (requests ${hwM==='br'?'안 거침':'2.34가 만든 그대로'})</span>\n…?serviceKey=${hwM==='pe'?hl(qp(ENC)):hwM==='pd'?qp(DEC):ENC}\n<span class="p">서버가 한 번 풀어서 읽은 키</span> → ${hwM==='pe'?'abc%2Bdef%2F12%3D%3D <span class="e">(아직 % 기호가 남음)</span>':'abc+def/12== <span class="o">(등록된 키와 일치)</span>'}\n<span class="${ok?'o':'e'}">${ok?'200 OK · 데이터가 잘 옵니다':'SERVICE_KEY_IS_NOT_REGISTERED_ERROR (등록되지 않은 인증키)'}</span>`;
+  $('#hkMsg').innerHTML=hwM==='br'?'<div class="res g">주소 문자열에 <b>인코딩 키</b>를 직접 붙이면 잘 됩니다. 그런데 같은 키를 파이썬 params에 넣으면? 버튼을 눌러 보세요.</div>':hwM==='pe'?'<div class="res r">requests가 params를 <b>한 번 더</b> 퍼센트 인코딩합니다. 퍼센트 기호 자체가 <b>%25</b>로 바뀌어 %2B가 <b>%252B</b>가 되니, 서버는 두 번 바뀐 키를 받고 모르는 키라고 답합니다. 글자 하나 틀리지 않았는데도!</div>':'<div class="res g">params에는 <b>디코딩 키</b>를, 주소 문자열에 직접 붙일 때는 <b>인코딩 키</b>를. requests가 한 번만 바꿔 정확히 원래 인코딩 키 모양이 됩니다. 그리고 키는 코드에 적지 말고 <b>환경 변수</b>에 — 코드를 공유하는 순간 키도 함께 퍼집니다.</div>';}
+single('[data-hw]','hw',v=>{hwM=v;hkDraw();});
+
+/* 퍼센트 인코딩 */
+function peDraw(){const s=$('#peIn').value;const e=qp(s);$('#peOut').innerHTML=`params={'q': '${esc(s)}'}\n→ ?q=<span class="w">${esc(e)}</span>\n<span class="p">한글 한 글자 = UTF-8 3바이트 = %XX 세 개 · 띄어쓰기 → + · 기호(+ / = %)도 %XX로${s.includes('%')?' · 이미 있던 % → %25 (이중 인코딩의 원인!)':''}</span>`;}
+$('#peIn').oninput=peDraw;$$('[data-pe]').forEach(b=>b.onclick=()=>{$('#peIn').value=b.dataset.pe;peDraw();vib(8);});
+
+/* 응답 확인 */
+let rsM='ok';
+const RS={ok:{st:200,ct:'application/json;charset=UTF-8',body:'{"response": {"body": {"totalCount": 1234, "items": [...]}}}'},html:{st:500,ct:'text/html',body:'<html><body>500 Internal Server Error</body></html>'},xml:{st:200,ct:'text/xml;charset=UTF-8',body:'<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg>…'},429:{st:429,ct:'text/plain',body:'Too Many Requests'}};
+function rsDraw(){const r=RS[rsM];$('#rsCode').innerHTML=`r = requests.<span class="f">get</span>(URL, params=p, timeout=<span class="n">5</span>)
+r.status_code                     <span class="c"># ① 상태 코드</span>
+r.headers[<span class="s">'Content-Type'</span>]        <span class="c"># ② 형식</span>
+r.<span class="f">raise_for_status</span>()              <span class="c"># 400·500번대면 예외</span>
+data = r.<span class="f">json</span>()                   <span class="c"># ③ 본문 → dict</span>`;
+  let out=`&gt;&gt;&gt; r.status_code\n<span class="${r.st===200?'o':'e'}">${r.st}</span>\n&gt;&gt;&gt; r.headers['Content-Type']\n'${r.ct}'\n&gt;&gt;&gt; r.text[:60]\n'${esc(r.body.slice(0,60))}'\n`;
+  if(r.st>=400)out+=`&gt;&gt;&gt; r.raise_for_status()\n<span class="e">requests.exceptions.HTTPError: ${r.st} ${r.st===500?'Server Error: Internal Server Error':'Client Error: Too Many Requests'} for url: …</span>`;
+  else if(!r.ct.includes('json'))out+=`&gt;&gt;&gt; r.json()\n<span class="e">requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</span>`;else out+=`&gt;&gt;&gt; r.json()['response']['body']['totalCount']\n<span class="o">1234</span>`;
+  $('#rsOut').innerHTML=out;
+  $('#rsMsg').innerHTML=`<div class="res ${rsM==='ok'?'g':rsM==='xml'?'y':'r'}">${{ok:'상태 200, 형식 JSON — 이제 꺼내도 됩니다.',html:'<b>raise_for_status()</b>가 500번대를 바로 예외로 — 실패를 조용히 넘기지 않습니다.',xml:'상태는 200인데 본문이 <b>XML 오류 메시지</b>! .json()은 JSONDecodeError를 냅니다. 공공 API는 오류를 이렇게 200 + XML로 주기도 하니 <b>Content-Type을 먼저</b> 확인하세요.',429:'429는 요청이 너무 많다는 뜻 — 잠시 뒤 다시 시도하면 풀리는 <b>일시적</b> 실패입니다(③ 탭 재시도).'}[rsM]}</div>`;}
+single('[data-rs]','rs',v=>{rsM=v;rsDraw();});
+
+/* ===== ② JSON ===== */
+let ja=true,jSel=-1;
+const JR=[['"측정소": "종로구"','"측정소": "종로구",','"\\uce21\\uc815\\uc18c": "\\uc885\\ub85c\\uad6c",','문자열 키·값 그대로. ensure_ascii=True(기본)면 한글이 \\uXXXX 기호 줄로'],
+ ["'pm10': 45",'"pm10": 45,','"pm10": 45,','숫자는 그대로'],["'정상': True",'"정상": true,','"\\uc815\\uc0c1": true,','파이썬 True → JSON 소문자 true'],["'비고': None",'"비고": null,','"\\ube44\\uace0": null,','None → null'],["'좌표': (37.57, 126.98)",'"좌표": [37.57, 126.98]','"\\uc88c\\ud45c": [37.57, 126.98]','튜플은 JSON에 없어 리스트로 — loads하면 튜플이 아니라 list로 돌아옴']];
+function jDraw(){$('#jjCap').textContent=`json.dumps(d${ja?'':', ensure_ascii=False'})`;$('#jaOn').textContent=ja?'ensure_ascii=True (기본)':'ensure_ascii=False';
+  const py=JR.map((r,i)=>`<div data-j="${i}" style="cursor:pointer;${i===jSel?'background:#3a3218':''}">  ${esc(r[0].replace(/"/g,"'"))},</div>`).join('');$('#jpy').innerHTML='d = {'+py+'}';
+  $('#jjs').innerHTML='{'+JR.map((r,i)=>`<div data-j="${i}" style="cursor:pointer;${i===jSel?'background:#3a3218':''}">  ${esc(ja?r[2]:r[1])}</div>`).join('')+'}';
+  $$('[data-j]').forEach(el=>el.onclick=()=>{jSel=+el.dataset.j;jDraw();vib(8);});
+  $('#jOut').innerHTML=jSel<0?'<span class="p">왼쪽이나 오른쪽 줄을 눌러 보세요.</span>':`<span class="w">${esc(JR[jSel][3])}</span>`;}
+$('#jaOn').onclick=()=>{ja=!ja;$('#jaOn').classList.toggle('on',ja);jDraw();vib(8);};
+quiz('q1','b',ok=>`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>KeyError</b>. JSON의 키는 <b>언제나 문자열</b>이라 dumps할 때 숫자 1이 따옴표 붙은 글자 <b>"1"</b>로 바뀝니다. 다시 읽으면 {'1': 'a'} — 숫자 1로 찾으면 없다고 나옵니다(KeyError: 1). 왕복했는데 모양이 달라졌으니, 날짜·숫자 키는 읽은 뒤 자료형을 다시 맞춰 주세요.</div>`);
+
+/* ===== ③ timeout ===== */
+let toM='none',toBusy=false;
+$$('[data-to]').forEach(b=>b.onclick=()=>{$$('[data-to]').forEach(x=>x.classList.toggle('on',x===b));toM=b.dataset.to;vib(8);});
+$('#toGo').onclick=async()=>{if(toBusy)return;toBusy=true;const lines=[];const W=t=>new Promise(r=>setTimeout(r,t));const put=()=>{$('#toOut').innerHTML=lines.join('\n');};$('#toMsg').innerHTML='';
+  for(let i=1;i<=6;i++){if(i===3){lines.push(`페이지 ${i} 요청 … <span class="w">대답 없음</span>`);put();
+      if(toM==='none'){for(let s=1;s<=8;s++){await W(300);lines[lines.length-1]=`페이지 ${i} 요청 … <span class="w">대답 없음 (기다린 시간: ${s}시간째)</span>`;put();}
+        lines.push('<span class="e">⏳ 프로그램이 멈춘 줄도 모르고 아침까지 기다림 — 4~6쪽은 영영 못 받음</span>');put();
+        $('#toMsg').innerHTML='<div class="res r">requests에는 <b>기본 시간 제한이 없습니다</b>. 서버가 답을 안 하면 언제까지고 기다립니다.</div>';toBusy=false;vib(80);return;}
+      await W(500);lines[lines.length-1]=`페이지 ${i} 요청 … <span class="e">Timeout (5초) → 기록 남기고 다음으로</span>`;put();continue;}
+    await W(260);lines.push(`페이지 ${i} 요청 … <span class="o">200 OK</span>`);put();}
+  lines.push('<span class="o">수집 완료 (실패 1건은 log.txt에 — 나중에 다시)</span>');put();$('#toMsg').innerHTML='<div class="res g"><b>timeout=5</b>면 5초 안에 반응이 없을 때 예외가 나고, try/except로 감싸 기록을 남긴 뒤 넘어갑니다. timeout=(3, 10)처럼 연결·읽기 시간을 따로 줄 수도 있습니다. 실패를 알고 넘어가는 편이 훨씬 낫습니다.</div>';toBusy=false;vib(20);};
+
+/* 백오프 */
+let boC=503;
+function boDraw(){const n=+$('#boN').value;$('#boNv').textContent=n;const retry=boC===429||boC===503;const{c,w,h}=prep($('#boCv'),.38);const L=14,R=w-14,y=h/2;
+  if(!retry){T(c,`${boC} → 재시도하지 않음`,w/2,y-10,BAD,14,'center','middle','800');T(c,'요청 자체가 틀렸으니 100번 보내도 같습니다',w/2,y+14,MU,11);}
+  else{const waits=[...Array(n).keys()].map(i=>2**i),tot=waits.reduce((a,b)=>a+b,0);const X=t=>L+(R-L)*t/Math.max(tot,1);let t=0;
+    c.strokeStyle='#33425a';c.lineWidth=2;c.beginPath();c.moveTo(L,y);c.lineTo(R,y);c.stroke();
+    const dot=(x,col,s)=>{c.beginPath();c.arc(x,y,7,0,7);c.fillStyle=col;c.fill();T(c,s,x,y+20,col,10,'center','middle','700');};
+    dot(X(0),BAD,'첫 요청');waits.forEach((wt,i)=>{c.fillStyle='rgba(255,209,102,.25)';rr(c,X(t),y-12,X(t+wt)-X(t),24,5);c.fill();T(c,wt+'초',(X(t)+X(t+wt))/2,y-20,GO,10,'center','middle','700');t+=wt;dot(X(t),i===n-1?OK:CB,`${i+1}회`);});}
+  const tot=retry?2**n-1:0;$('#boOut').innerHTML=retry?`기다림: ${[...Array(n).keys()].map(i=>2**i).join(' + ')} = <span class="w">${tot}초</span>${n===4?'   <span class="p">← 원고: 네 번 재시도해도 모두 15초</span>':''}\n<span class="p">${boC===429?'429 Too Many Requests':'503 Service Unavailable'} — 일시적 실패, 두 배씩 늘려 다시(지수 백오프). 바쁜 서버를 계속 두드리지 않는 예절이기도 합니다.</span>`:`${boC} ${boC===400?'Bad Request':'Not Found'} — <span class="e">재시도 금지</span>\n<span class="p">주소나 파라미터를 고쳐야 합니다.</span>`;}
+single('[data-bo]','bo',v=>{boC=+v;boDraw();});$('#boN').oninput=boDraw;
+
+/* 페이지 */
+function pgDraw(){const tot=+$('#pgT').value,sz=+$('#pgS').value;$('#pgTv').textContent=tot.toLocaleString();$('#pgSv').textContent=sz;const P=Math.ceil(tot/sz),F=Math.floor(tot/sz),last=tot-(P-1)*sz;
+  const{c,w,h}=prep($('#pgCv'),.3);const n=Math.min(P,40),bw=(w-16)/n;for(let i=0;i<n;i++){const isLast=i===P-1,miss=i>=F;const hh=(h-30)*(isLast?last/sz:1);c.fillStyle=miss?BAD:CA;rr(c,8+i*bw+1,h-18-hh,bw-2,hh,3);c.fill();}
+  if(P>40)T(c,`… (${P}쪽 중 40쪽만 그림)`,w-8,10,MU,9,'right');T(c,`1쪽`,8+bw/2,h-8,MU,9);if(P<=40)T(c,`${P}쪽`,8+(P-.5)*bw,h-8,P>F?BAD:MU,9,'center','middle','700');
+  $('#pgOut').innerHTML=`math.ceil(${tot} / ${sz}) = <span class="o">${P}쪽</span>   <span class="p">(마지막 쪽 ${last}건)</span>\n${tot}//${sz} = ${F}쪽 → ${F===P?'<span class="o">나누어떨어져서 같음</span>':`<span class="e">${tot-F*sz}건이 조용히 빠짐!</span> (빨간 막대)`}\n<span class="p">수집 중 새 데이터가 들어올 수 있으니 '마지막 쪽 건수 &lt; 한 쪽 건수'로 끝을 확인하고, 다 모은 뒤 건수를 맞춰 보기</span>`;}
+$('#pgT').oninput=pgDraw;$('#pgS').oninput=pgDraw;
+quiz('q2','b',ok=>`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>13쪽</b>. 12쪽까지 1,200건이고 남은 <b>34건</b>이 13쪽에 담깁니다. 1234 ÷ 100 = 12.34의 몫(12)이 아니라 <b>올림</b>(math.ceil). 버림으로 세면 34건이 오류도 없이 조용히 빠집니다 — 수집이 끝나면 모은 건수와 전체 건수가 같은지 꼭 맞춰 보세요.</div>`);
+
+/* ===== ④ 수프 ===== */
+let spV='v1',spQ='find';
+const SH={v1:'<ul id="news">\n  <li class="headline"> 반도체 수출 증가 </li>\n  <li class="headline"> 금리 동결 </li>\n</ul>',v2:'<ul id="news">\n  <li class="title"> 반도체 수출 증가 </li>\n  <li class="title"> 금리 동결 </li>\n</ul>'};
+function spDraw(){$('#spHtml').innerHTML=esc(SH[spV]).replace(/(headline|title)/g,'<span class="s">$1</span>');const v2=spV==='v2';const Q={
+  find:[`soup.find('li').text`,`' 반도체 수출 증가 '`,'o','find는 <b>첫 번째 하나</b>. .text는 앞뒤 공백까지 그대로.'],
+  strip:[`soup.find('li').get_text(strip=True)`,`'반도체 수출 증가'`,'o','<b>strip=True</b>로 앞뒤 공백 정리.'],
+  all:[`[li.get_text(strip=True) for li in soup.find_all('li')]`,`['반도체 수출 증가', '금리 동결']`,'o','find_all은 <b>전부</b>를 리스트로.'],
+  sel:[`soup.select_one('li.headline').text`,v2?`AttributeError: 'NoneType' object has no attribute 'text'`:`' 반도체 수출 증가 '`,v2?'e':'o',v2?'디자인이 바뀌어 클래스가 <b>headline → title</b>. select_one은 <b>None</b>을 돌려주고, 거기에 .text를 붙이니 에러! 어제 되던 코드가 오늘 깨졌습니다.':'CSS 선택자로 고르는 select_one. 지금은 잘 됩니다 — 오늘 디자인이 바뀌면?'],
+  safe:[`el = soup.select_one('li.headline')\nprint(el.get_text(strip=True) if el else '못 찾음 — 페이지 구조 확인')`,v2?`'못 찾음 — 페이지 구조 확인'`:`'반도체 수출 증가'`,v2?'w':'o','꺼내기 전에 <b>None인지 먼저 확인</b>하면 프로그램이 멈추지 않고 문제를 알려 줍니다.']}[spQ];
+  $('#spOut').innerHTML=`<span class="p">soup = BeautifulSoup(html, 'html.parser')</span>\n&gt;&gt;&gt; ${esc(Q[0]).replace(/\n/g,'\n... ')}\n<span class="${Q[2]}">${esc(Q[1])}</span>`;$('#spMsg').innerHTML=`<div class="res ${Q[2]==='e'?'r':Q[2]==='w'?'y':'g'}">${Q[3]}</div>`;}
+single('[data-sp]','sp',v=>{spV=v;spDraw();});single('[data-sq]','sq',v=>{spQ=v;spDraw();});
+
+/* 모니터링 */
+function mnDraw(){const L=+$('#mnL').value,I=+$('#mnI').value;$('#mnLv').textContent=L.toLocaleString();$('#mnIv').textContent=I;const per=Math.floor(86400/I),cut=L*I,safe=Math.ceil(86400/L);
+  const{c,w,h}=prep($('#mnCv'),.32);const X0=14,X1=w-14,y=h/2;c.fillStyle='#25303d';rr(c,X0,y-12,X1-X0,24,8);c.fill();const fr=Math.min(1,cut/86400);c.fillStyle=per>L?BAD:OK;rr(c,X0,y-12,(X1-X0)*fr,24,8);c.fill();
+  [0,6,12,18,24].forEach(hr=>T(c,hr+'시',X0+(X1-X0)*hr/24,y+24,'#5a6b85',9));if(per>L){const hh=cut/3600;T(c,`${Math.floor(hh)}시 ${Math.round((hh%1)*60)}분에 한도 소진`,X0+(X1-X0)*fr,y-22,BAD,11,'center','middle','800');}else T(c,'하루 종일 OK',w/2,y,'#10141b',11,'center','middle','800');
+  $('#mnOut').innerHTML=`하루 86,400초 ÷ ${I}초 = <span class="${per>L?'e':'o'}">${per.toLocaleString()}번</span> 호출 (한도 ${L.toLocaleString()}번)\n${per>L?`<span class="e">한도 초과 — ${Math.floor(cut/3600)}시 ${Math.round((cut/3600%1)*60)}분 이후 끊김</span>`:'<span class="o">한도 안</span>'}\n<span class="p">최소 간격 = 86,400 ÷ ${L.toLocaleString()} = ${(86400/L).toFixed(1)}초 → ${safe}초 이상 (넉넉히 ${Math.ceil(safe/10)*10+ (safe%10===0?0:0)}초)</span>`;}
+$('#mnL').oninput=mnDraw;$('#mnI').oninput=mnDraw;$('#mnEx').onclick=()=>{$('#mnL').value=1000;$('#mnI').value=60;mnDraw();vib(10);};$('#mnFix').onclick=()=>{const L=+$('#mnL').value;$('#mnI').value=Math.min(600,Math.ceil(86400/L/10)*10+(Math.ceil(86400/L)%10===0?0:0));mnDraw();vib(10);};
+
+/* 알림 */
+const PM=[42,42,45,45,45,48,55,63,71,78,84,88,86,79,72,72,70,66,66,60,58,58,55,52];let alM='th';
+function alDraw(){const{c,w,h}=prep($('#alCv'),.45);const L=30,R=w-10,Tp=10,B=h-24,X=i=>L+(R-L)*i/(PM.length-1),Y=v=>B-(B-Tp)*(v-30)/70;
+  c.strokeStyle=BAD;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(80));c.lineTo(R,Y(80));c.stroke();c.setLineDash([]);T(c,'기준 80',R,Y(80)-8,BAD,9,'right');[40,60,80,100].forEach(v=>T(c,String(v),L-4,Y(v),'#5a6b85',9,'right'));
+  c.strokeStyle=CA;c.lineWidth=2;c.beginPath();PM.forEach((v,i)=>{i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));});c.stroke();
+  let n=0;PM.forEach((v,i)=>{const fire=alM==='every'||(alM==='change'&&i>0&&v!==PM[i-1])||(alM==='th'&&v>=80&&(i===0||PM[i-1]<80));if(fire){n++;T(c,'🔔',X(i),Y(v)-12,'#fff',12);}c.beginPath();c.arc(X(i),Y(v),3,0,7);c.fillStyle=CA;c.fill();});
+  T(c,'90초마다 받은 값 →',R,B+14,MU,9,'right');
+  $('#alMsg').innerHTML=`<div class="res ${alM==='th'?'g':alM==='change'?'y':'r'}">알림 <b>${n}번</b>. ${{every:'값이 그대로여도 매번 울리니 곧 알림을 꺼 버리게 됩니다.',change:'직전 값을 기억해 두었다가 <b>달라졌을 때만</b> — 줄었지만 작은 변화에도 울립니다.',th:'<b>기준을 넘어서는 순간에만</b> 한 번 — 정말 필요한 알림만 남습니다. 실패한 호출은 기록만 남기고 다음 주기로.'}[alM]}</div>`;}
+single('[data-al]','al',v=>{alM=v;alDraw();});
+
+/* 나의 예 */
+const MK='apicourier.mine';let mine=[];try{mine=JSON.parse(localStorage.getItem(MK)||'[]');if(!Array.isArray(mine))mine=[];}catch(e){mine=[];}
+const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(mine));}catch(e){}};
+function drawMine(){$('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div><span>🔑 ${esc(m)}</span><button data-d="${i}" aria-label="지우기">✕</button></div>`).join(''):'<p class="note">필요한 간격을 먼저 정하면 호출 한도와 코드 구조가 따라옵니다.</p>';
+  $$('#mine button').forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.d,1);saveM();drawMine();});}
+$('#myAdd').onclick=()=>{const v=$('#myIn').value.trim();if(!v)return;mine.unshift(v);mine=mine.slice(0,30);saveM();$('#myIn').value='';drawMine();toast('기록했습니다!');};
+$('#myIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#myAdd').click();});
+
+/* 탭 */
+function redraw(){if(!$('#tab-t3').hidden){boDraw();pgDraw();}if(!$('#tab-t4').hidden){mnDraw();alDraw();}}
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);redraw();window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+hkDraw();peDraw();rsDraw();jDraw();spDraw();drawMine();redraw();
+})();
+</script>
+</body>
+</html>
